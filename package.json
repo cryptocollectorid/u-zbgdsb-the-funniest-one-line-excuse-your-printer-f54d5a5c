@@ -1,0 +1,13 @@
+{
+  "name": "u-zbgdsb-the-funniest-one-line-excuse-your-printer-f54d5a5c",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "node main.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
