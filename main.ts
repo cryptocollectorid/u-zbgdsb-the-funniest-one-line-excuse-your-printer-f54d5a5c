@@ -47,8 +47,38 @@ function validate(line: string): void {
   if (line.includes("\n") || line.includes("\r")) {
     throw new Error("entry must be a single line");
   }
+  // The excuse itself is the entry; wrapping it in quotation marks would
+  // waste characters and read like a quoted caption instead of the
+  // printer speaking directly.
+  if (/^["'“”‘’]/.test(line) || /["'“”‘’]$/.test(line)) {
+    throw new Error("entry must not be wrapped in quotation marks");
+  }
+  // First-person printer voice is the whole premise: the machine must
+  // own the jam ("I jammed ..."), not report on itself in third person.
+  if (!/\bI(?:'m|'ve|'ll)?\b/.test(line)) {
+    throw new Error("entry must be first-person (contain \"I\")");
+  }
 }
 
+// Self-test: the tightened rules must reject the near-miss shapes that
+// candidates A-E flirted with, while still accepting the winner verbatim.
+function expectReject(line: string, why: string): void {
+  try {
+    validate(line);
+  } catch {
+    return;
+  }
+  throw new Error(`self-test failed: expected rejection (${why}): ${line}`);
+}
+
+expectReject(`"${entry}"`, "wrapping double quotes");
+expectReject(`'${entry}'`, "wrapping single quotes");
+expectReject(
+  "The printer jammed on page 47 because its cyan is at 2%.",
+  "third person, no first-person voice",
+);
+expectReject(`${entry}\n`, "trailing newline / not one clean line");
+expectReject(entry.replace("page 47", "page  47"), "double space");
 validate(entry);
 
 let outPath = "/output/entry.txt";
